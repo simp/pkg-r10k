@@ -37,12 +37,11 @@ task :checkout do
     FileUtils.mkdir_p 'src/gems'
     puts "Cloning gem #{gem} #{data['version']}"
     Dir.chdir('src/gems') do
-      unless File.exist?(File.join(gem, "#{gem}.gemspec"))
-        if data['repo']
-          `git clone -q #{data['repo']} #{gem}`
-        else
-          `git clone -q #{data['url']} #{gem}`
-        end
+      # Not every gem's gemspec is named after the gem (jwt has ruby-jwt.gemspec),
+      # so look for the clone itself.
+      unless File.directory?(File.join(gem, '.git'))
+        source = data['repo'] || data['url']
+        system('git', 'clone', '-q', source, gem) || raise("ERROR: could not clone gem '#{gem}' from #{source}")
       end
 
       Dir.chdir(gem) do
